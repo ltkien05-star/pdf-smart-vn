@@ -132,8 +132,13 @@
       </button>
     </div>
 
-    <!-- Right: Auto Rotate, Save, Share, Sample -->
+    <!-- Right: Search, Auto Rotate, Save, Share, Sample -->
     <div class="flex items-center gap-1.5 shrink-0">
+      <button id="toggleSearchBtn" type="button" title="Tìm kiếm trong tài liệu (Ctrl+F)"
+        class="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 active:bg-slate-200 transition">
+        <i data-lucide="search" class="w-4 h-4"></i>
+      </button>
+
       <button id="autoRotateBtn" type="button"
         class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-medium transition shadow-sm">
         <i data-lucide="wand-sparkles" class="w-4 h-4"></i>
@@ -269,6 +274,28 @@
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
           </button>
         </div>
+      </div>
+
+      <!-- Floating Search Bar (Ctrl+F) -->
+      <div id="searchBar"
+        class="hidden absolute top-3 right-3 sm:right-5 z-30 w-[calc(100%-1.5rem)] max-w-sm bg-white/95 backdrop-blur-md rounded-xl border border-slate-200 shadow-xl px-2.5 py-2 flex items-center gap-1.5">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 shrink-0 ml-1"></i>
+        <input id="searchInput" type="text" placeholder="Tìm chữ trong tài liệu..."
+          class="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none select-text" />
+        <span id="searchCountLabel" class="text-[11px] font-semibold text-slate-500 tabular-nums px-1 shrink-0">0/0</span>
+        <div class="w-px h-4 bg-slate-200 shrink-0"></div>
+        <button id="searchPrevBtn" type="button" title="Kết quả trước (Shift+Enter)" disabled
+          class="p-1 rounded-md text-slate-600 hover:bg-slate-100 disabled:opacity-35 transition shrink-0">
+          <i data-lucide="chevron-up" class="w-4 h-4"></i>
+        </button>
+        <button id="searchNextBtn" type="button" title="Kết quả tiếp theo (Enter)" disabled
+          class="p-1 rounded-md text-slate-600 hover:bg-slate-100 disabled:opacity-35 transition shrink-0">
+          <i data-lucide="chevron-down" class="w-4 h-4"></i>
+        </button>
+        <button id="searchCloseBtn" type="button" title="Đóng tìm kiếm (Esc)"
+          class="p-1 rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
       </div>
 
       <!-- Scrollable Continuous Pages Viewport -->
@@ -421,7 +448,13 @@
       redoStack: {},           // pageNum -> Array<Annotation>
       isDrawing: false,
       activeDrawPage: null,
-      draftAnnot: null
+      draftAnnot: null,
+      // Search state
+      searchOpen: false,
+      searchQuery: '',
+      searchMatches: [],       // PDF: [{ pageNum, x1, y1, x2, y2 }] | Office: [HTMLElement]
+      activeSearchIndex: -1,
+      pageTextCache: {}        // pageNum -> textContent items
     };
 
     // DOM References
@@ -443,6 +476,13 @@
       mobileZoomOutBtn: document.getElementById('mobileZoomOutBtn'),
       mobileZoomLabel: document.getElementById('mobileZoomLabel'),
       mobileZoomInBtn: document.getElementById('mobileZoomInBtn'),
+      toggleSearchBtn: document.getElementById('toggleSearchBtn'),
+      searchBar: document.getElementById('searchBar'),
+      searchInput: document.getElementById('searchInput'),
+      searchCountLabel: document.getElementById('searchCountLabel'),
+      searchPrevBtn: document.getElementById('searchPrevBtn'),
+      searchNextBtn: document.getElementById('searchNextBtn'),
+      searchCloseBtn: document.getElementById('searchCloseBtn'),
       autoRotateBtn: document.getElementById('autoRotateBtn'),
       autoRotateCurrentBtn: document.getElementById('autoRotateCurrentBtn'),
       saveBtn: document.getElementById('saveBtn'),
@@ -749,6 +789,8 @@
       };
       state.annotations = {};
       state.redoStack = {};
+      state.pageTextCache = {};
+      clearSearchState(false);
       updateHeaderInfo();
       await buildContinuousPages();
       await buildThumbnails();
@@ -769,6 +811,8 @@
         state.baseRotations = {};
         state.annotations = {};
         state.redoStack = {};
+        state.pageTextCache = {};
+        clearSearchState(false);
         state.currentPage = 1;
         state.fitMode = true;
 
@@ -1536,6 +1580,29 @@
       if (state.draftAnnot && state.activeDrawPage === pageNum) {
         drawSingleAnnotation(ctx, state.draftAnnot, canvas.width, canvas.height, rot);
       }
+
+      // Draw transient search match highlights (not persisted to exported PDF)
+      if (state.viewMode === 'pdf' && state.searchMatches.length > 0) {
+        state.searchMatches.forEach((m, idx) => {
+          if (m.pageNum !== pageNum) return;
+          const p1 = canonicalToScreen(m.x1, m.y1, rot);
+          const p2 = canonicalToScreen(m.x2, m.y2, rot);
+          const x = Math.min(p1.x, p2.x) * canvas.width;
+          const y = Math.min(p1.y, p2.y) * canvas.height;
+          const w = Math.max(8, Math.abs(p2.x - p1.x) * canvas.width);
+          const h = Math.max(8, Math.abs(p2.y - p1.y) * canvas.height);
+          const isActive = idx === state.activeSearchIndex;
+          ctx.save();
+          ctx.fillStyle = isActive ? 'rgba(249, 115, 22, 0.45)' : 'rgba(250, 204, 21, 0.42)';
+          ctx.fillRect(x, y, w, h);
+          if (isActive) {
+            ctx.strokeStyle = '#ea580c';
+            ctx.lineWidth = Math.max(2, canvas.width / 350);
+            ctx.strokeRect(x, y, w, h);
+          }
+          ctx.restore();
+        });
+      }
     }
 
     async function renderAnnotationsToPNGBytes(annots, pageW, pageH) {
@@ -1768,6 +1835,7 @@
       state.fileName = name;
       state.excelWorkbook = null;
       state.activeSheetName = '';
+      clearSearchState(false);
 
       els.fileNameLabel.textContent = name;
       els.mobileFileName.textContent = name;
@@ -1968,6 +2036,304 @@
 
     els.convertToPdfBtn.addEventListener('click', convertOfficeToPDF);
 
+    // ---- FULL-TEXT SEARCH ENGINE (PDF + WORD / EXCEL / TEXT) ----
+    function normalizeTextForSearch(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'd')
+        .toLowerCase();
+    }
+
+    function unwrapOfficeSearchMarks() {
+      const marks = els.officeSurface.querySelectorAll('mark.search-mark');
+      marks.forEach((mark) => {
+        const parent = mark.parentNode;
+        if (!parent) return;
+        parent.replaceChild(document.createTextNode(mark.textContent || ''), mark);
+        parent.normalize();
+      });
+    }
+
+    function clearSearchState(closeBar = false) {
+      const hadPdfMatches = state.viewMode === 'pdf' && state.searchMatches.length > 0;
+      const affectedPages = hadPdfMatches
+        ? new Set(state.searchMatches.map((m) => m.pageNum))
+        : new Set();
+
+      unwrapOfficeSearchMarks();
+      state.searchMatches = [];
+      state.activeSearchIndex = -1;
+      els.searchCountLabel.textContent = '0/0';
+      els.searchPrevBtn.disabled = true;
+      els.searchNextBtn.disabled = true;
+
+      affectedPages.forEach((p) => renderPageAnnotations(p));
+
+      if (closeBar) {
+        state.searchOpen = false;
+        state.searchQuery = '';
+        els.searchInput.value = '';
+        els.searchBar.classList.add('hidden');
+      }
+    }
+
+    function openSearchBar() {
+      state.searchOpen = true;
+      els.searchBar.classList.remove('hidden');
+      els.searchInput.focus();
+      els.searchInput.select();
+    }
+
+    function getFallbackSampleSearchItems(pageNum) {
+      // Indexed lines matching drawSamplePageOnCanvas() so Search works in fallback mode too
+      if (pageNum === 1) {
+        return [
+          { str: 'PDF SMART READER — TÀI LIỆU MẪU', x1: 60/595, y1: 56/842, x2: 430/595, y2: 84/842 },
+          { str: 'Trang 1: Hướng chuẩn (0°) — Không cần xoay', x1: 50/595, y1: 122/842, x2: 420/595, y2: 144/842 },
+          { str: 'Tài liệu mẫu này gồm 3 trang để anh Kiên thử nhanh tính năng Tự xoay:', x1: 50/595, y1: 164/842, x2: 520/595, y2: 184/842 },
+          { str: 'Trang 1: Đang đúng chiều mặt chữ (0°).', x1: 50/595, y1: 190/842, x2: 360/595, y2: 210/842 },
+          { str: 'Trang 2: Bị xoay ngang 90° (giống hồ sơ scan bị lệch chiều).', x1: 50/595, y1: 216/842, x2: 460/595, y2: 236/842 },
+          { str: 'Trang 3: Bị lộn ngược 180° kèm khung bản vẽ sơ bộ.', x1: 50/595, y1: 242/842, x2: 410/595, y2: 262/842 },
+          { str: 'Hãy nhấn nút "Tự xoay" trên thanh công cụ để app tự động nhận diện', x1: 50/595, y1: 294/842, x2: 510/595, y2: 314/842 },
+          { str: 'hướng mặt chữ và xoay thẳng toàn bộ tài liệu ngay lập tức.', x1: 50/595, y1: 320/842, x2: 450/595, y2: 340/842 },
+          { str: 'MẸO SỬ DỤNG NHANH:', x1: 68/595, y1: 422/842, x2: 240/595, y2: 444/842 },
+          { str: '1. Kéo thả bất kỳ file PDF nào từ máy tính hoặc chọn từ iPhone.', x1: 68/595, y1: 450/842, x2: 470/595, y2: 470/842 }
+        ];
+      }
+      if (pageNum === 2) {
+        return [
+          { str: 'TRANG 2 — BỊ XOAY NGANG 90°', x1: 60/595, y1: 56/842, x2: 380/595, y2: 84/842 },
+          { str: 'Trang này cố tình đặt góc xoay 90° theo chiều kim đồng hồ.', x1: 50/595, y1: 134/842, x2: 460/595, y2: 154/842 },
+          { str: 'Khi anh bấm "Tự xoay", thuật toán phân tích hướng mặt chữ sẽ', x1: 50/595, y1: 162/842, x2: 475/595, y2: 182/842 },
+          { str: 'Mục 01 | Lớp chữ PDF (Text layer) | Tốc độ: < 20ms / trang', x1: 50/595, y1: 302/842, x2: 480/595, y2: 322/842 },
+          { str: 'Mục 02 | File ảnh scan (OCR) | Hỗ trợ: Tiếng Việt & Anh', x1: 50/595, y1: 330/842, x2: 480/595, y2: 350/842 },
+          { str: 'Mục 03 | Xuất file giữ chất lượng | Thư viện: pdf-lib', x1: 50/595, y1: 358/842, x2: 480/595, y2: 378/842 }
+        ];
+      }
+      return [
+        { str: 'TRANG 3 — BỊ LỘN NGƯỢC 180° + SƠ ĐỒ', x1: 60/595, y1: 56/842, x2: 450/595, y2: 84/842 },
+        { str: 'Trang này đang bị lộn ngược 180°. Bấm Tự xoay hoặc nút ±90° bên dưới.', x1: 50/595, y1: 124/842, x2: 520/595, y2: 144/842 },
+        { str: 'KHU VỰC A (12.0m)', x1: 120/595, y1: 284/842, x2: 255/595, y2: 308/842 },
+        { str: 'KHU VỰC B (15.5m)', x1: 330/595, y1: 284/842, x2: 475/595, y2: 308/842 },
+        { str: 'KHUNG TÊN BẢN VẼ — TỶ LỆ 1:100', x1: 188/595, y1: 398/842, x2: 420/595, y2: 418/842 }
+      ];
+    }
+
+    async function performSearch(rawQuery) {
+      clearSearchState(false);
+      const q = (rawQuery || '').trim();
+      state.searchQuery = q;
+      if (!q) return;
+
+      const normQ = normalizeTextForSearch(q);
+      if (!normQ) return;
+
+      if (state.viewMode === 'office') {
+        performOfficeSearch(normQ);
+        return;
+      }
+
+      const matches = [];
+      if (state.fallbackMode) {
+        for (let p = 1; p <= state.totalPages; p++) {
+          const items = getFallbackSampleSearchItems(p);
+          for (const item of items) {
+            const normStr = normalizeTextForSearch(item.str);
+            let pos = normStr.indexOf(normQ);
+            while (pos !== -1) {
+              const fracStart = pos / Math.max(1, normStr.length);
+              const fracEnd = (pos + normQ.length) / Math.max(1, normStr.length);
+              const span = item.x2 - item.x1;
+              matches.push({
+                pageNum: p,
+                x1: item.x1 + span * fracStart,
+                y1: item.y1,
+                x2: item.x1 + span * fracEnd,
+                y2: item.y2
+              });
+              pos = normStr.indexOf(normQ, pos + normQ.length);
+            }
+          }
+        }
+      } else if (state.pdfDoc) {
+        for (let p = 1; p <= state.totalPages; p++) {
+          let cached = state.pageTextCache[p];
+          if (!cached) {
+            const page = await state.pdfDoc.getPage(p);
+            const vp0 = page.getViewport({ scale: 1, rotation: 0 });
+            const tc = await page.getTextContent();
+            cached = { vp0, items: tc.items || [] };
+            state.pageTextCache[p] = cached;
+          }
+          const { vp0, items } = cached;
+          for (const item of items) {
+            const str = item.str || '';
+            if (!str.trim()) continue;
+            const normStr = normalizeTextForSearch(str);
+            let pos = normStr.indexOf(normQ);
+            if (pos === -1) continue;
+
+            const tx = pdfjsLib.Util.transform(vp0.transform, item.transform);
+            const fontH = Math.hypot(tx[2], tx[3]) || item.height || 12;
+            const totalW = item.width || (str.length * fontH * 0.55);
+
+            while (pos !== -1) {
+              const fracStart = pos / Math.max(1, normStr.length);
+              const fracEnd = (pos + normQ.length) / Math.max(1, normStr.length);
+              const x1 = (tx[4] + totalW * fracStart) / vp0.width;
+              const x2 = (tx[4] + totalW * fracEnd) / vp0.width;
+              const y1 = (tx[5] - fontH) / vp0.height;
+              const y2 = (tx[5] + fontH * 0.2) / vp0.height;
+              matches.push({
+                pageNum: p,
+                x1: Math.max(0, Math.min(1, x1)),
+                y1: Math.max(0, Math.min(1, y1)),
+                x2: Math.max(0, Math.min(1, x2)),
+                y2: Math.max(0, Math.min(1, y2))
+              });
+              pos = normStr.indexOf(normQ, pos + normQ.length);
+            }
+          }
+        }
+      }
+
+      state.searchMatches = matches;
+      if (matches.length === 0) {
+        els.searchCountLabel.textContent = '0/0';
+        showToast(`Không tìm thấy "${q}"`);
+        return;
+      }
+
+      els.searchPrevBtn.disabled = false;
+      els.searchNextBtn.disabled = false;
+      goToSearchMatch(0);
+    }
+
+    function performOfficeSearch(normQ) {
+      const walker = document.createTreeWalker(els.officeSurface, NodeFilter.SHOW_TEXT, null);
+      const textNodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (node.nodeValue && node.nodeValue.trim().length > 0) {
+          textNodes.push(node);
+        }
+      }
+
+      const markEls = [];
+      for (const tn of textNodes) {
+        const orig = tn.nodeValue;
+        const norm = normalizeTextForSearch(orig);
+        if (!norm.includes(normQ)) continue;
+
+        // Build character-by-character index map from normalized -> original string
+        const idxMap = [];
+        for (let i = 0; i < orig.length; i++) {
+          const chNorm = normalizeTextForSearch(orig[i]);
+          for (let k = 0; k < chNorm.length; k++) idxMap.push(i);
+        }
+
+        const frag = document.createDocumentFragment();
+        let lastOrigEnd = 0;
+        let pos = norm.indexOf(normQ);
+        while (pos !== -1) {
+          const origStart = idxMap[pos] ?? 0;
+          const origEnd = (idxMap[pos + normQ.length - 1] ?? origStart) + 1;
+          if (origStart > lastOrigEnd) {
+            frag.appendChild(document.createTextNode(orig.slice(lastOrigEnd, origStart)));
+          }
+          const mark = document.createElement('mark');
+          mark.className = 'search-mark bg-yellow-300/80 text-slate-900 rounded px-0.5';
+          mark.textContent = orig.slice(origStart, origEnd);
+          frag.appendChild(mark);
+          markEls.push(mark);
+          lastOrigEnd = origEnd;
+          pos = norm.indexOf(normQ, pos + normQ.length);
+        }
+        if (lastOrigEnd < orig.length) {
+          frag.appendChild(document.createTextNode(orig.slice(lastOrigEnd)));
+        }
+        if (tn.parentNode) tn.parentNode.replaceChild(frag, tn);
+      }
+
+      state.searchMatches = markEls;
+      if (markEls.length === 0) {
+        els.searchCountLabel.textContent = '0/0';
+        showToast(`Không tìm thấy "${state.searchQuery}"`);
+        return;
+      }
+
+      els.searchPrevBtn.disabled = false;
+      els.searchNextBtn.disabled = false;
+      goToSearchMatch(0);
+    }
+
+    function goToSearchMatch(index) {
+      const total = state.searchMatches.length;
+      if (total === 0) return;
+
+      const prevIdx = state.activeSearchIndex;
+      const nextIdx = ((index % total) + total) % total;
+      state.activeSearchIndex = nextIdx;
+      els.searchCountLabel.textContent = `${nextIdx + 1}/${total}`;
+
+      if (state.viewMode === 'office') {
+        if (prevIdx >= 0 && state.searchMatches[prevIdx]) {
+          state.searchMatches[prevIdx].className = 'search-mark bg-yellow-300/80 text-slate-900 rounded px-0.5';
+        }
+        const activeEl = state.searchMatches[nextIdx];
+        if (activeEl) {
+          activeEl.className = 'search-mark bg-orange-500 text-white rounded px-0.5 ring-2 ring-orange-300';
+          activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return;
+      }
+
+      // PDF mode: scroll to page & redraw match highlights
+      const match = state.searchMatches[nextIdx];
+      const pagesToRedraw = new Set([match.pageNum]);
+      if (prevIdx >= 0 && state.searchMatches[prevIdx]) {
+        pagesToRedraw.add(state.searchMatches[prevIdx].pageNum);
+      }
+
+      goToPage(match.pageNum, true);
+      pagesToRedraw.forEach((p) => renderPageAnnotations(p));
+    }
+
+    let searchDebounce = null;
+    els.toggleSearchBtn.addEventListener('click', () => {
+      if (state.searchOpen) clearSearchState(true);
+      else openSearchBar();
+    });
+
+    els.searchCloseBtn.addEventListener('click', () => clearSearchState(true));
+    els.searchPrevBtn.addEventListener('click', () => goToSearchMatch(state.activeSearchIndex - 1));
+    els.searchNextBtn.addEventListener('click', () => goToSearchMatch(state.activeSearchIndex + 1));
+
+    els.searchInput.addEventListener('input', () => {
+      clearTimeout(searchDebounce);
+      searchDebounce = setTimeout(() => {
+        performSearch(els.searchInput.value);
+      }, 220);
+    });
+
+    els.searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (state.searchMatches.length === 0) {
+          performSearch(els.searchInput.value);
+        } else if (e.shiftKey) {
+          goToSearchMatch(state.activeSearchIndex - 1);
+        } else {
+          goToSearchMatch(state.activeSearchIndex + 1);
+        }
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        clearSearchState(true);
+      }
+    });
+
     // ---- EVENT LISTENERS ----
     els.openFileBtn.addEventListener('click', () => els.fileInput.click());
 
@@ -2085,8 +2451,13 @@
 
     // Keyboard shortcuts
     window.addEventListener('keydown', (e) => {
-      if (document.activeElement === els.pageNumberInput || state.isAutoRotating) return;
       const mod = e.ctrlKey || e.metaKey;
+      if (mod && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        openSearchBar();
+        return;
+      }
+      if (document.activeElement === els.pageNumberInput || document.activeElement === els.searchInput || state.isAutoRotating) return;
       if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) {
         e.preventDefault();
         undoAnnotation();
