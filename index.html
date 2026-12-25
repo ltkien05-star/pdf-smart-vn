@@ -105,7 +105,7 @@
       <button id="openFileBtn" type="button" title="Mở PDF, Word (.docx), Excel (.xlsx/.csv) hoặc Text (.txt/.md)"
         class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-sm font-medium transition shrink-0">
         <i data-lucide="folder-open" class="w-4 h-4"></i>
-        <span class="hidden sm:inline">Mở file</span>
+        <span class="hidden sm:inline" data-i18n="openFile">Mở file</span>
       </button>
 
       <div class="min-w-0 ml-1 hidden md:block">
@@ -142,24 +142,29 @@
       <button id="autoRotateBtn" type="button"
         class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-medium transition shadow-sm">
         <i data-lucide="wand-sparkles" class="w-4 h-4"></i>
-        <span>Tự xoay</span>
+        <span data-i18n="autoRotate">Tự xoay</span>
       </button>
 
       <button id="saveBtn" type="button" title="Tải về file PDF đã xoay"
         class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 active:bg-slate-100 text-slate-700 text-sm font-medium transition">
         <i data-lucide="download" class="w-4 h-4"></i>
-        <span class="hidden sm:inline">Lưu</span>
+        <span class="hidden sm:inline" data-i18n="save">Lưu</span>
       </button>
 
       <button id="shareBtn" type="button" title="Chia sẻ file PDF đã xoay"
         class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 active:bg-slate-100 text-slate-700 text-sm font-medium transition">
         <i data-lucide="share-2" class="w-4 h-4"></i>
-        <span class="hidden sm:inline">Chia sẻ</span>
+        <span class="hidden sm:inline" data-i18n="share">Chia sẻ</span>
       </button>
 
       <button id="loadSampleBtn" type="button" title="Tải lại file mẫu có trang bị xoay ngang"
         class="p-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition">
         <i data-lucide="file-badge" class="w-4 h-4"></i>
+      </button>
+
+      <button id="settingsBtn" type="button" title="Cài đặt & Ngôn ngữ"
+        class="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 active:bg-slate-200 transition">
+        <i data-lucide="settings" class="w-4 h-4"></i>
       </button>
     </div>
   </header>
@@ -171,31 +176,31 @@
       <button type="button" data-tool="select" title="Chế độ xem / cuộn (V)"
         class="tool-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-900 text-white shadow-sm transition">
         <i data-lucide="mouse-pointer-2" class="w-3.5 h-3.5"></i>
-        <span>Xem</span>
+        <span data-i18n="toolView">Xem</span>
       </button>
 
       <button type="button" data-tool="highlight" title="Kéo khung tô sáng Highlight (H)"
         class="tool-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium text-slate-700 hover:bg-white hover:shadow-sm transition">
         <i data-lucide="highlighter" class="w-3.5 h-3.5"></i>
-        <span>Highlight</span>
+        <span data-i18n="toolHighlight">Highlight</span>
       </button>
 
       <button type="button" data-tool="pen" title="Bút vẽ tự do (P)"
         class="tool-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium text-slate-700 hover:bg-white hover:shadow-sm transition">
         <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
-        <span>Bút</span>
+        <span data-i18n="toolPen">Bút</span>
       </button>
 
       <button type="button" data-tool="rect" title="Vẽ khung chữ nhật (R)"
         class="tool-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium text-slate-700 hover:bg-white hover:shadow-sm transition">
         <i data-lucide="square" class="w-3.5 h-3.5"></i>
-        <span>Khung</span>
+        <span data-i18n="toolRect">Khung</span>
       </button>
 
       <button type="button" data-tool="arrow" title="Vẽ mũi tên chỉ dẫn (A)"
         class="tool-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium text-slate-700 hover:bg-white hover:shadow-sm transition">
         <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-        <span>Mũi tên</span>
+        <span data-i18n="toolArrow">Mũi tên</span>
       </button>
     </div>
 
@@ -211,9 +216,9 @@
 
       <!-- Stroke Widths -->
       <div class="flex items-center gap-0.5 bg-white rounded-lg border border-slate-200/80 p-0.5">
-        <button type="button" data-size="2" title="Nét mảnh" class="size-btn px-2 py-0.5 rounded text-[11px] font-medium text-slate-600 hover:bg-slate-100 transition">Mảnh</button>
-        <button type="button" data-size="4" title="Nét vừa" class="size-btn px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-900 text-white transition">Vừa</button>
-        <button type="button" data-size="7" title="Nét đậm" class="size-btn px-2 py-0.5 rounded text-[11px] font-medium text-slate-600 hover:bg-slate-100 transition">Đậm</button>
+        <button type="button" data-size="2" title="Nét mảnh" class="size-btn px-2 py-0.5 rounded text-[11px] font-medium text-slate-600 hover:bg-slate-100 transition" data-i18n="sizeThin">Mảnh</button>
+        <button type="button" data-size="4" title="Nét vừa" class="size-btn px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-900 text-white transition" data-i18n="sizeMedium">Vừa</button>
+        <button type="button" data-size="7" title="Nét đậm" class="size-btn px-2 py-0.5 rounded text-[11px] font-medium text-slate-600 hover:bg-slate-100 transition" data-i18n="sizeBold">Đậm</button>
       </div>
 
       <!-- Undo / Redo / Clear -->
@@ -241,7 +246,7 @@
     <aside id="sidebar"
       class="w-48 sm:w-52 bg-white border-r border-slate-200 flex flex-col shrink-0 transition-all duration-200 z-20 absolute md:relative inset-y-0 left-0 -translate-x-full md:translate-x-0 shadow-xl md:shadow-none">
       <div class="px-3 py-2.5 border-b border-slate-100 flex items-center justify-between">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Trang tài liệu</span>
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500" data-i18n="sidebarTitle">Trang tài liệu</span>
         <span id="sidebarPageCount" class="text-xs font-medium text-slate-400">3 trang</span>
       </div>
       <div id="thumbnailList" class="flex-1 overflow-y-auto thumb-scroll p-3 space-y-3">
@@ -251,7 +256,7 @@
         <button id="resetAllBtn" type="button"
           class="w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 transition">
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-          Đặt lại tất cả góc xoay
+          <span data-i18n="resetAll">Đặt lại tất cả góc xoay</span>
         </button>
       </div>
     </aside>
@@ -309,12 +314,12 @@
           <div class="bg-white rounded-xl border border-slate-200 shadow-sm px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
               <span id="officeTypeBadge" class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-xs font-semibold uppercase tracking-wide shrink-0">WORD</span>
-              <span id="officeHintText" class="text-xs text-slate-600 truncate">Đang ở chế độ xem tài liệu. Chuyển sang PDF để ghi chú & lưu.</span>
+              <span id="officeHintText" class="text-xs text-slate-600 truncate" data-i18n="officeHint">Đang ở chế độ xem tài liệu. Chuyển sang PDF để ghi chú & lưu.</span>
             </div>
             <button id="convertToPdfBtn" type="button"
               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-xs sm:text-sm font-medium transition shadow-sm shrink-0">
               <i data-lucide="file-output" class="w-4 h-4"></i>
-              <span>Chuyển sang PDF</span>
+              <span data-i18n="convertToPdf">Chuyển sang PDF</span>
             </button>
           </div>
 
@@ -338,7 +343,7 @@
           </button>
 
           <div class="flex items-center gap-1 px-1 text-xs sm:text-sm font-medium text-slate-700 tabular-nums whitespace-nowrap">
-            <span>Trang</span>
+            <span data-i18n="pageLabel">Trang</span>
             <input id="pageNumberInput" type="number" min="1" value="1"
               class="w-10 text-center bg-slate-100 rounded-md py-0.5 font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
             <span id="totalPagesLabel" class="text-slate-400">/ 3</span>
@@ -380,7 +385,7 @@
               <i data-lucide="scan-text" class="w-5 h-5 animate-pulse"></i>
             </div>
             <div class="min-w-0">
-              <h3 class="text-sm font-semibold text-slate-900">Đang nhận diện mặt chữ</h3>
+              <h3 class="text-sm font-semibold text-slate-900" data-i18n="ocrTitle">Đang nhận diện mặt chữ</h3>
               <p id="progressDetail" class="text-xs text-slate-500 truncate">Khởi tạo bộ phân tích...</p>
             </div>
           </div>
@@ -391,13 +396,114 @@
             <span id="progressPercent" class="font-semibold text-slate-700">0%</span>
             <button id="cancelAutoRotateBtn" type="button"
               class="px-2.5 py-1 rounded-md text-slate-600 hover:bg-slate-100 font-medium transition">
-              Dừng lại
+              <span data-i18n="stop">Dừng lại</span>
             </button>
           </div>
         </div>
       </div>
 
     </main>
+  </div>
+
+  <!-- Settings & Language Modal -->
+  <div id="settingsModal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div id="settingsCard" class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+            <i data-lucide="languages" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h2 class="text-sm font-bold text-slate-900" data-i18n="settingsTitle">Cài đặt & Ngôn ngữ</h2>
+            <p class="text-[11px] text-slate-500" data-i18n="settingsSub">Tùy chỉnh ngôn ngữ hiển thị cho ứng dụng</p>
+          </div>
+        </div>
+        <button id="settingsCloseBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2.5" data-i18n="langSectionLabel">
+            Ngôn ngữ giao diện
+          </label>
+          <div id="langOptions" class="grid grid-cols-1 gap-2">
+            <button type="button" data-lang="vi"
+              class="lang-opt w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition text-left">
+              <div class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-slate-100 text-xs font-bold text-slate-700 flex items-center justify-center">VI</span>
+                <div>
+                  <p class="text-sm font-semibold text-slate-900">Tiếng Việt</p>
+                  <p class="text-[11px] text-slate-500">Vietnamese</p>
+                </div>
+              </div>
+              <span class="lang-check hidden text-blue-600"><i data-lucide="check" class="w-4 h-4"></i></span>
+            </button>
+
+            <button type="button" data-lang="en"
+              class="lang-opt w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition text-left">
+              <div class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-slate-100 text-xs font-bold text-slate-700 flex items-center justify-center">EN</span>
+                <div>
+                  <p class="text-sm font-semibold text-slate-900">English</p>
+                  <p class="text-[11px] text-slate-500">Tiếng Anh</p>
+                </div>
+              </div>
+              <span class="lang-check hidden text-blue-600"><i data-lucide="check" class="w-4 h-4"></i></span>
+            </button>
+
+            <button type="button" data-lang="zh"
+              class="lang-opt w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition text-left">
+              <div class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-slate-100 text-xs font-bold text-slate-700 flex items-center justify-center">ZH</span>
+                <div>
+                  <p class="text-sm font-semibold text-slate-900">中文 (简体)</p>
+                  <p class="text-[11px] text-slate-500">Chinese Simplified</p>
+                </div>
+              </div>
+              <span class="lang-check hidden text-blue-600"><i data-lucide="check" class="w-4 h-4"></i></span>
+            </button>
+
+            <button type="button" data-lang="ja"
+              class="lang-opt w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition text-left">
+              <div class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-slate-100 text-xs font-bold text-slate-700 flex items-center justify-center">JA</span>
+                <div>
+                  <p class="text-sm font-semibold text-slate-900">日本語</p>
+                  <p class="text-[11px] text-slate-500">Japanese</p>
+                </div>
+              </div>
+              <span class="lang-check hidden text-blue-600"><i data-lucide="check" class="w-4 h-4"></i></span>
+            </button>
+
+            <button type="button" data-lang="ko"
+              class="lang-opt w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition text-left">
+              <div class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-slate-100 text-xs font-bold text-slate-700 flex items-center justify-center">KO</span>
+                <div>
+                  <p class="text-sm font-semibold text-slate-900">한국어</p>
+                  <p class="text-[11px] text-slate-500">Korean</p>
+                </div>
+              </div>
+              <span class="lang-check hidden text-blue-600"><i data-lucide="check" class="w-4 h-4"></i></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600 leading-relaxed" data-i18n="settingsNote">
+          Ngôn ngữ được lưu tự động trên thiết bị này. Phím tắt: Ctrl+F (Tìm kiếm), H (Highlight), P (Bút), R (Khung), A (Mũi tên), [ / ] (Xoay ±90°).
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end">
+        <button id="settingsDoneBtn" type="button"
+          class="px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium transition" data-i18n="done">
+          Xong
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- Toast Notification -->
@@ -454,7 +560,8 @@
       searchQuery: '',
       searchMatches: [],       // PDF: [{ pageNum, x1, y1, x2, y2 }] | Office: [HTMLElement]
       activeSearchIndex: -1,
-      pageTextCache: {}        // pageNum -> textContent items
+      pageTextCache: {},       // pageNum -> textContent items
+      lang: 'vi'
     };
 
     // DOM References
@@ -488,6 +595,10 @@
       saveBtn: document.getElementById('saveBtn'),
       shareBtn: document.getElementById('shareBtn'),
       loadSampleBtn: document.getElementById('loadSampleBtn'),
+      settingsBtn: document.getElementById('settingsBtn'),
+      settingsModal: document.getElementById('settingsModal'),
+      settingsCloseBtn: document.getElementById('settingsCloseBtn'),
+      settingsDoneBtn: document.getElementById('settingsDoneBtn'),
       dropZone: document.getElementById('dropZone'),
       viewerScroll: document.getElementById('viewerScroll'),
       pagesContainer: document.getElementById('pagesContainer'),
@@ -843,8 +954,8 @@
       els.mobileFileName.textContent = displayName;
       const kb = state.pdfBytes ? Math.max(1, Math.round(state.pdfBytes.byteLength / 1024)) : 48;
       const sizeStr = kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`;
-      els.fileMetaLabel.textContent = `${state.totalPages} trang • ${sizeStr}`;
-      els.sidebarPageCount.textContent = `${state.totalPages} trang`;
+      els.fileMetaLabel.textContent = `${state.totalPages} ${t('pagesSuffix')} • ${sizeStr}`;
+      els.sidebarPageCount.textContent = `${state.totalPages} ${t('pagesSuffix')}`;
       els.totalPagesLabel.textContent = `/ ${state.totalPages}`;
       els.pageNumberInput.max = state.totalPages;
       updateNavButtons();
@@ -951,8 +1062,8 @@
         slot.appendChild(rotBadge);
 
         const pagePill = document.createElement('div');
-        pagePill.className = 'absolute bottom-2 right-2.5 px-2 py-0.5 rounded-md bg-slate-900/55 text-white text-[10px] font-medium backdrop-blur-sm pointer-events-none';
-        pagePill.textContent = `Trang ${i}`;
+        pagePill.className = 'page-num-pill absolute bottom-2 right-2.5 px-2 py-0.5 rounded-md bg-slate-900/55 text-white text-[10px] font-medium backdrop-blur-sm pointer-events-none';
+        pagePill.textContent = `${t('pageLabel')} ${i}`;
         slot.appendChild(pagePill);
 
         els.pagesContainer.appendChild(slot);
@@ -1027,7 +1138,7 @@
         const extra = state.extraRotations[pageNum] || 0;
         if (rotBadge) {
           if (extra !== 0) {
-            rotBadge.textContent = `Đã xoay +${extra}°`;
+            rotBadge.textContent = t('rotatedBadge', { deg: extra });
             rotBadge.classList.remove('hidden');
           } else {
             rotBadge.classList.add('hidden');
@@ -1124,8 +1235,8 @@
         thumbWrap.appendChild(badge);
 
         const label = document.createElement('span');
-        label.className = 'text-xs font-medium text-slate-600';
-        label.textContent = `Trang ${i}`;
+        label.className = 'thumb-page-label text-xs font-medium text-slate-600';
+        label.textContent = `${t('pageLabel')} ${i}`;
 
         card.appendChild(thumbWrap);
         card.appendChild(label);
@@ -2334,6 +2445,259 @@
       }
     });
 
+    // ---- MULTI-LANGUAGE (I18N) ENGINE ----
+    const I18N = {
+      vi: {
+        appTitle: 'PDF Smart Reader — Đọc & Tự Động Xoay Trang PDF',
+        openFile: 'Mở file',
+        autoRotate: 'Tự xoay',
+        save: 'Lưu',
+        share: 'Chia sẻ',
+        toolView: 'Xem',
+        toolHighlight: 'Highlight',
+        toolPen: 'Bút',
+        toolRect: 'Khung',
+        toolArrow: 'Mũi tên',
+        sizeThin: 'Mảnh',
+        sizeMedium: 'Vừa',
+        sizeBold: 'Đậm',
+        sidebarTitle: 'Trang tài liệu',
+        pagesSuffix: 'trang',
+        resetAll: 'Đặt lại tất cả góc xoay',
+        officeHint: 'Đang ở chế độ xem tài liệu. Chuyển sang PDF để ghi chú & lưu.',
+        convertToPdf: 'Chuyển sang PDF',
+        pageLabel: 'Trang',
+        rotatedBadge: 'Đã xoay +{deg}°',
+        ocrTitle: 'Đang nhận diện mặt chữ',
+        stop: 'Dừng lại',
+        searchPlaceholder: 'Tìm chữ trong tài liệu...',
+        settingsTitle: 'Cài đặt & Ngôn ngữ',
+        settingsSub: 'Tùy chỉnh ngôn ngữ hiển thị cho ứng dụng',
+        langSectionLabel: 'Ngôn ngữ giao diện',
+        settingsNote: 'Ngôn ngữ được lưu tự động trên thiết bị này. Phím tắt: Ctrl+F (Tìm kiếm), H (Highlight), P (Bút), R (Khung), A (Mũi tên), [ / ] (Xoay ±90°).',
+        done: 'Xong',
+        langChanged: 'Đã chuyển ngôn ngữ sang Tiếng Việt.',
+        notFound: 'Không tìm thấy "{q}"'
+      },
+      en: {
+        appTitle: 'PDF Smart Reader — Smart Auto-Rotate & Markup',
+        openFile: 'Open',
+        autoRotate: 'Auto-Rotate',
+        save: 'Save',
+        share: 'Share',
+        toolView: 'View',
+        toolHighlight: 'Highlight',
+        toolPen: 'Pen',
+        toolRect: 'Box',
+        toolArrow: 'Arrow',
+        sizeThin: 'Thin',
+        sizeMedium: 'Med',
+        sizeBold: 'Bold',
+        sidebarTitle: 'Pages',
+        pagesSuffix: 'pages',
+        resetAll: 'Reset all rotations',
+        officeHint: 'Document preview mode. Convert to PDF to annotate & save.',
+        convertToPdf: 'Convert to PDF',
+        pageLabel: 'Page',
+        rotatedBadge: 'Rotated +{deg}°',
+        ocrTitle: 'Detecting text orientation',
+        stop: 'Stop',
+        searchPlaceholder: 'Search in document...',
+        settingsTitle: 'Settings & Language',
+        settingsSub: 'Customize interface language',
+        langSectionLabel: 'Interface Language',
+        settingsNote: 'Language is saved automatically on this device. Shortcuts: Ctrl+F (Search), H (Highlight), P (Pen), R (Box), A (Arrow), [ / ] (Rotate ±90°).',
+        done: 'Done',
+        langChanged: 'Language switched to English.',
+        notFound: 'No matches found for "{q}"'
+      },
+      zh: {
+        appTitle: 'PDF Smart Reader — 智能旋转与批注阅读器',
+        openFile: '打开',
+        autoRotate: '自动旋转',
+        save: '保存',
+        share: '分享',
+        toolView: '浏览',
+        toolHighlight: '高亮',
+        toolPen: '画笔',
+        toolRect: '矩形',
+        toolArrow: '箭头',
+        sizeThin: '细',
+        sizeMedium: '中',
+        sizeBold: '粗',
+        sidebarTitle: '文档页面',
+        pagesSuffix: '页',
+        resetAll: '重置所有旋转角度',
+        officeHint: '文档预览模式。转换为 PDF 后可批注和保存。',
+        convertToPdf: '转为 PDF',
+        pageLabel: '第',
+        rotatedBadge: '已旋转 +{deg}°',
+        ocrTitle: '正在识别文字方向',
+        stop: '停止',
+        searchPlaceholder: '在文档中搜索...',
+        settingsTitle: '设置与语言',
+        settingsSub: '自定义应用界面语言',
+        langSectionLabel: '界面语言',
+        settingsNote: '语言设置会自动保存在本设备。快捷键：Ctrl+F（搜索）、H（高亮）、P（画笔）、R（矩形）、A（箭头）、[ / ]（旋转 ±90°）。',
+        done: '完成',
+        langChanged: '已切换为简体中文。',
+        notFound: '未找到“{q}”'
+      },
+      ja: {
+        appTitle: 'PDF Smart Reader — 自動回転・注釈リーダー',
+        openFile: '開く',
+        autoRotate: '自動回転',
+        save: '保存',
+        share: '共有',
+        toolView: '閲覧',
+        toolHighlight: '蛍光ペン',
+        toolPen: 'ペン',
+        toolRect: '枠線',
+        toolArrow: '矢印',
+        sizeThin: '細',
+        sizeMedium: '中',
+        sizeBold: '太',
+        sidebarTitle: 'ページ一覧',
+        pagesSuffix: 'ページ',
+        resetAll: 'すべての回転をリセット',
+        officeHint: 'プレビュー表示中です。注釈や保存にはPDFに変換してください。',
+        convertToPdf: 'PDFに変換',
+        pageLabel: 'ページ',
+        rotatedBadge: '回転 +{deg}°',
+        ocrTitle: '文字の向きを検出中',
+        stop: '中止',
+        searchPlaceholder: '文書内を検索...',
+        settingsTitle: '設定と言語',
+        settingsSub: 'アプリの表示言語を変更',
+        langSectionLabel: '表示言語',
+        settingsNote: '言語設定はこの端末に自動保存されます。ショートカット: Ctrl+F (検索), H (蛍光ペン), P (ペン), R (枠線), A (矢印), [ / ] (±90°回転)。',
+        done: '完了',
+        langChanged: '表示言語を日本語に変更しました。',
+        notFound: '「{q}」は見つかりませんでした'
+      },
+      ko: {
+        appTitle: 'PDF Smart Reader — 자동 회전 및 주석 리더',
+        openFile: '열기',
+        autoRotate: '자동 회전',
+        save: '저장',
+        share: '공유',
+        toolView: '보기',
+        toolHighlight: '형광펜',
+        toolPen: '펜',
+        toolRect: '사각형',
+        toolArrow: '화살표',
+        sizeThin: '얇게',
+        sizeMedium: '보통',
+        sizeBold: '굵게',
+        sidebarTitle: '페이지 목록',
+        pagesSuffix: '페이지',
+        resetAll: '모든 회전 초기화',
+        officeHint: '문서 미리보기 모드입니다. 주석과 저장을 위해 PDF로 변환하세요.',
+        convertToPdf: 'PDF로 변환',
+        pageLabel: '페이지',
+        rotatedBadge: '회전 +{deg}°',
+        ocrTitle: '텍스트 방향 인식 중',
+        stop: '중지',
+        searchPlaceholder: '문서 내 검색...',
+        settingsTitle: '설정 및 언어',
+        settingsSub: '앱 표시 언어 선택',
+        langSectionLabel: '인터페이스 언어',
+        settingsNote: '언어 설정은 이 기기에 자동 저장됩니다. 단축키: Ctrl+F (검색), H (형광펜), P (펜), R (사각형), A (화살표), [ / ] (±90° 회전).',
+        done: '완료',
+        langChanged: '언어가 한국어로 변경되었습니다.',
+        notFound: '"{q}" 검색 결과가 없습니다'
+      }
+    };
+
+    function t(key, vars = {}) {
+      const dict = I18N[state.lang] || I18N.vi;
+      let str = dict[key] || I18N.vi[key] || key;
+      Object.keys(vars).forEach((k) => {
+        str = str.replace(`{${k}}`, String(vars[k]));
+      });
+      return str;
+    }
+
+    function applyLanguage(lang, showNotice = false) {
+      if (!I18N[lang]) lang = 'vi';
+      state.lang = lang;
+      document.documentElement.lang = lang;
+      document.title = t('appTitle');
+
+      try { localStorage.setItem('pdf_smart_reader_lang', lang); } catch (_) {}
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.dataset.i18n;
+        if (key) el.textContent = t(key);
+      });
+
+      els.searchInput.placeholder = t('searchPlaceholder');
+
+      // Update dynamic page count & page pill labels
+      if (state.viewMode === 'pdf' && state.totalPages > 0) {
+        const kb = state.pdfBytes ? Math.max(1, Math.round(state.pdfBytes.byteLength / 1024)) : 48;
+        const sizeStr = kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`;
+        els.fileMetaLabel.textContent = `${state.totalPages} ${t('pagesSuffix')} • ${sizeStr}`;
+        els.sidebarPageCount.textContent = `${state.totalPages} ${t('pagesSuffix')}`;
+      }
+
+      els.pagesContainer.querySelectorAll('.page-slot').forEach((slot) => {
+        const p = Number(slot.dataset.page);
+        const pill = slot.querySelector('.page-num-pill');
+        if (pill) pill.textContent = `${t('pageLabel')} ${p}`;
+        const rotBadge = slot.querySelector('.page-rot-badge');
+        const extra = state.extraRotations[p] || 0;
+        if (rotBadge && extra !== 0) {
+          rotBadge.textContent = t('rotatedBadge', { deg: extra });
+        }
+      });
+
+      els.thumbnailList.querySelectorAll('[data-page-thumb]').forEach((card) => {
+        const p = Number(card.dataset.pageThumb);
+        const lbl = card.querySelector('.thumb-page-label');
+        if (lbl) lbl.textContent = `${t('pageLabel')} ${p}`;
+      });
+
+      // Highlight selected language in Settings modal
+      document.querySelectorAll('.lang-opt').forEach((btn) => {
+        const active = btn.dataset.lang === lang;
+        const chk = btn.querySelector('.lang-check');
+        if (active) {
+          btn.classList.add('border-blue-600', 'bg-blue-50/50', 'ring-1', 'ring-blue-600');
+          btn.classList.remove('border-slate-200');
+          if (chk) chk.classList.remove('hidden');
+        } else {
+          btn.classList.remove('border-blue-600', 'bg-blue-50/50', 'ring-1', 'ring-blue-600');
+          btn.classList.add('border-slate-200');
+          if (chk) chk.classList.add('hidden');
+        }
+      });
+
+      if (showNotice) showToast(t('langChanged'));
+    }
+
+    function openSettingsModal() {
+      applyLanguage(state.lang, false);
+      els.settingsModal.classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      els.settingsModal.classList.add('hidden');
+    }
+
+    els.settingsBtn.addEventListener('click', openSettingsModal);
+    els.settingsCloseBtn.addEventListener('click', closeSettingsModal);
+    els.settingsDoneBtn.addEventListener('click', closeSettingsModal);
+    els.settingsModal.addEventListener('click', (e) => {
+      if (e.target === els.settingsModal) closeSettingsModal();
+    });
+
+    document.querySelectorAll('.lang-opt').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyLanguage(btn.dataset.lang, true);
+      });
+    });
+
     // ---- EVENT LISTENERS ----
     els.openFileBtn.addEventListener('click', () => els.fileInput.click());
 
@@ -2457,6 +2821,10 @@
         openSearchBar();
         return;
       }
+      if (e.key === 'Escape' && !els.settingsModal.classList.contains('hidden')) {
+        closeSettingsModal();
+        return;
+      }
       if (document.activeElement === els.pageNumberInput || document.activeElement === els.searchInput || state.isAutoRotating) return;
       if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) {
         e.preventDefault();
@@ -2490,9 +2858,16 @@
       }, 150);
     });
 
-    // Initialize icons and load sample PDF on startup
+    // Initialize icons, saved language, and load sample PDF on startup
     window.addEventListener('DOMContentLoaded', async () => {
       if (window.lucide) lucide.createIcons();
+      try {
+        const savedLang = localStorage.getItem('pdf_smart_reader_lang');
+        if (savedLang && I18N[savedLang]) applyLanguage(savedLang, false);
+        else applyLanguage('vi', false);
+      } catch (_) {
+        applyLanguage('vi', false);
+      }
       const bytes = await createSamplePDFBytes();
       if (bytes && window.pdfjsLib) {
         await loadPDFBytes(bytes, 'HoSo_Mau_XoayNgang.pdf');
